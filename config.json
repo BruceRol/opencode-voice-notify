@@ -1,0 +1,15 @@
+{
+  "default_lang": "fr",
+  "models_dir": "models",
+  "speed": 1.0,
+  "voices": {
+    "fr": {
+      "model": "fr_FR-upmc-medium.onnx",
+      "speaker": 0
+    },
+    "en": {
+      "model": "en_US-amy-low.onnx",
+      "speaker": 0
+    }
+  }
+}

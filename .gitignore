@@ -1,5 +1,5 @@
-@"
 *.onnx
+*.onnx.json
 *.bin
 *.wav
 *.mp3
@@ -8,6 +8,7 @@
 __pycache__/
 .venv/
 node_modules/
+tmp/
+tools/
 .DS_Store
 Thumbs.db
-"@ | Out-File -FilePath .gitignore -Encoding utf8
