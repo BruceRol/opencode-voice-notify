@@ -1,0 +1,13 @@
+@"
+*.onnx
+*.bin
+*.wav
+*.mp3
+*.bat
+*.ps1
+__pycache__/
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db
+"@ | Out-File -FilePath .gitignore -Encoding utf8
