@@ -8,9 +8,10 @@ Speak ONE short status sentence out loud when a key milestone is reached, an err
 ## Command — always this single step, nothing else
 
 ```bash
-python "<path-to-skill>/speak.py" --lang "<fr|en>" --text "<one short sentence>"
+"<python-path>" "<path-to-skill>/speak.py" --lang "<fr|en>" --text "<one short sentence>"
 ```
 
+- `<python-path>`: full path of the Python interpreter that has `piper-tts` installed, set once at install time (see README.md). Never use a bare `python` or `python3`.
 - `<path-to-skill>`: replace with this skill's folder (the folder containing this SKILL.md).
 - `--text` (required): ONE short sentence, max ~10 words. Example: `Tâche terminée.`
 - `--lang` (optional): omit it to use the configured default language.

@@ -11,8 +11,13 @@ OpenCode **skill** (not an app): this directory lives under `~/.config/opencode/
 
 ## Dependencies & testing
 
-- Requires `piper-tts` (imports `piper_tts`, falls back to legacy `piper.voice`). **Not installed globally** — install with `pip install piper-tts` before testing. No venv is used in this repo; the skill runs with global Python.
-- Manual test: `python speak.py --lang fr --text "test"` (playback **blocks** until speech finishes; Windows uses `winsound`, no temp files).
+- Requires `piper-tts` (imports `piper_tts`, falls back to legacy `piper.voice`),
+  installed in the interpreter referenced by `<python-path>` in SKILL.md (see
+  README Install). **Not installed globally** — install with
+  `<python-path> -m pip install -r requirements.txt` before testing. No venv is
+  used in this repo.
+- Manual test: `<python-path> speak.py --lang fr --text "test"` (playback
+  **blocks** until speech finishes; Windows uses `winsound`, no temp files).
 - No tests, no lint/build config, no CI.
 
 ## Gotchas

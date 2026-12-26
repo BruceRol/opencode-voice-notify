@@ -2,7 +2,7 @@
 
 CLI entry point used by the voice-notify skill (see SKILL.md):
 
-    python speak.py --lang <fr|en> --text "<short 1-sentence status>"
+    <python-path> speak.py --lang <fr|en> --text "<short 1-sentence status>"
 
 Pipeline:
     1. Load config.json, merged over DEFAULT_CONFIG below.

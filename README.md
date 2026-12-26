@@ -8,11 +8,12 @@ written to disk.
 
 ## Usage
 
-Invoke via the skill (see `SKILL.md`), or directly:
+Invoke via the skill (see `SKILL.md`), or directly (`<python-path>` is the
+interpreter chosen at install time):
 
 ```bash
-python speak.py --lang fr --text "Tâche terminée."
-python speak.py --text "Task finished."          # --lang omitted -> config default_lang
+<python-path> speak.py --lang fr --text "Tâche terminée."
+<python-path> speak.py --text "Task finished."          # --lang omitted -> config default_lang
 ```
 
 - `--lang, -l` — language code; optional, falls back to `default_lang` from `config.json` (a `Warning:` line says so).
@@ -54,13 +55,23 @@ See <https://rhasspy.github.io/piper/speakers/> for available voices.
 
 ## Install
 
-```bash
-pip install -r requirements.txt   # piper-tts
-```
+1. Pick the Python interpreter the skill will run with, and install the
+   dependency **into that interpreter**:
 
-No virtualenv is used in this repo; the skill runs with the Python that OpenCode
-resolves on PATH. If that interpreter lacks `piper_tts`, point the command at a
-Python that has it installed.
+   ```bash
+   <python-path> -m pip install -r requirements.txt   # piper-tts
+   ```
+
+2. Set `<python-path>` in the SKILL.md command line to the full path of that
+   interpreter, e.g. `C:\Users\you\AppData\Local\Programs\Python\Python313\python.exe`
+   or `/usr/bin/python3`. On Windows prefer `python` or a full path — `python3`
+   may resolve to the Microsoft Store alias and open an install page instead of
+   running.
+
+3. First run downloads the Piper voices into `models/` (one-time, unless
+   `auto_download` is disabled).
+
+No virtualenv is used in this repo.
 
 ## Project layout
 
