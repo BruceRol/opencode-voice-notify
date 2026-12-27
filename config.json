@@ -1,4 +1,5 @@
 {
+  "python_path": "/usr/bin/python3",
   "default_lang": "fr",
   "models_dir": "models",
   "speed": 1.0,

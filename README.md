@@ -1,49 +1,55 @@
 # voice-notify
 
 An [OpenCode](https://opencode.ai) **skill** that gives the agent a voice: on key
-milestones, errors, or task completion it speaks a very short status sentence
-(max 1 sentence) out loud. Speech is generated **fully locally** with
+milestones, findings, errors, or task completion it speaks a very short status
+sentence (max 1 sentence) out loud. Speech is generated **fully locally** with
 [Piper TTS](https://github.com/rhasspy/piper) — no cloud services, no audio files
 written to disk.
 
+The agent never calls the engine directly: it calls the `voice-notify` tool,
+which is registered by the plugin (the orchestrator). The plugin runs the Python
+engine (`speak.py`) and can defer one sentence to the end of the response —
+something the agent itself cannot do, because tool calls always happen before
+the final text.
+
 ## Usage
 
-Invoke via the skill (see `SKILL.md`), or directly (`<python-path>` is the
-interpreter chosen at install time):
+The agent calls the `voice-notify` tool (see `SKILL.md`):
+
+- `text` (required) — one short sentence, max ~10 words.
+- `language` (optional) — any language Piper supports, as long as a voice for it is
+  defined in `config.json` (`fr`, `en`, …); falls back to `default_lang` when
+  omitted or unknown.
+- `read_at_end` (optional) — registers the sentence and speaks it when the
+  execution ends (succeeded, failed or interrupted) instead of immediately.
+
+Immediate calls block until the sentence has been spoken. The tool returns one
+line: `Spoke [lang]: <text>`, or `Error: <cause> Fix: <action>`.
+
+For manual testing, the engine can still be run directly:
 
 ```bash
-<python-path> speak.py --lang fr --text "Tâche terminée."
-<python-path> speak.py --text "Task finished."          # --lang omitted -> config default_lang
+<python_path> speak.py --lang fr --text "Tâche terminée."
 ```
-
-- `--lang, -l` — language code; optional, falls back to `default_lang` from `config.json` (a `Warning:` line says so).
-- `--text, -t` — the short sentence to speak (required). Multi-word text may be left unquoted; the words are joined with spaces.
-- On success prints one line to stdout: `Spoke [lang]: <text>`.
-- On failure prints one line to stderr: `Error: <cause> Fix: <action>` and exits non-zero.
-- Playback **blocks** until the speech has finished (by design — do not background it).
 
 ## How it works
 
-```
-config.json → resolve voice → ensure model files → Piper TTS → in-memory WAV → play
-```
-
-1. `config.json` is loaded and merged over the built-in `DEFAULT_CONFIG` in
-   `speak.py` (invalid or missing config falls back silently to defaults).
-2. The voice for the requested language is resolved; if its Piper model is not
-   cached in `models/`, it is downloaded from the
-   [`rhasspy/piper-voices`](https://huggingface.co/rhasspy/piper-voices)
-   Hugging Face repo (disable with `"auto_download": false`).
-3. Piper synthesizes the text to an in-memory WAV (`speed` maps to Piper's
-   `length_scale = 1/speed`).
-4. Audio plays via `winsound` on Windows (no temp file), or via
-   `paplay` / `aplay` / `ffplay` / `mpv` (first found) on Linux.
+The plugin registers the `voice-notify` tool. On an immediate call it runs
+`speak.py`, which reads `config.json`, picks the voice for the requested
+language, downloads the Piper model from
+[`rhasspy/piper-voices`](https://huggingface.co/rhasspy/piper-voices) if it is
+not already cached in `models/`, synthesizes the sentence to an in-memory WAV
+and plays it — `winsound` on Windows, or the first available player (`paplay`,
+`aplay`, `ffplay`, `mpv`) on Linux. On a `read_at_end` call the tool returns
+instantly and stores the sentence in memory; the plugin speaks it when the
+session execution ends, whatever the reason.
 
 ## Configuration (`config.json`)
 
 | Key | Default | Meaning |
 |---|---|---|
-| `default_lang` | `fr` | Language used when `--lang` is omitted or unknown. |
+| `python_path` | — | Full path of the Python interpreter that runs `speak.py` (must have `piper-tts` installed). |
+| `default_lang` | `fr` | Language used when `language` is omitted or unknown. |
 | `models_dir` | `models` | Model cache dir; relative paths resolve against the skill dir. |
 | `auto_download` | `true` | Download missing Piper models from Hugging Face. |
 | `speed` | `1.0` | Speech rate multiplier (>1 faster, <1 slower). |
@@ -55,39 +61,53 @@ See <https://rhasspy.github.io/piper/speakers/> for available voices.
 
 ## Install
 
-1. Pick the Python interpreter the skill will run with, and install the
-   dependency **into that interpreter**:
+1. Clone the skill into the OpenCode skills folder:
 
    ```bash
-   <python-path> -m pip install -r requirements.txt   # piper-tts
+   git clone https://github.com/BruceRol/opencode-voice-notify ~/.config/opencode/skills/voice-notify
+   cd ~/.config/opencode/skills/voice-notify
    ```
 
-2. Set `<python-path>` in the SKILL.md command line to the full path of that
-   interpreter, e.g. `C:\Users\you\AppData\Local\Programs\Python\Python313\python.exe`
-   or `/usr/bin/python3`. On Windows prefer `python` or a full path — `python3`
-   may resolve to the Microsoft Store alias and open an install page instead of
-   running.
+2. Install `piper-tts` into the interpreter you chose, and set its full path as
+   `python_path` in `config.json`. On Windows prefer `python` or a full path —
+   `python3` may resolve to the Microsoft Store alias.
 
-3. First run downloads the Piper voices into `models/` (one-time, unless
-   `auto_download` is disabled).
+3. Install the plugin by copying the plugin files into the OpenCode plugins
+   folder (project `.opencode/plugins/voice-notify/`, or the global equivalent):
 
-No virtualenv is used in this repo.
+   Linux / macOS:
 
-## Project layout
+   ```bash
+   mkdir -p .opencode/plugins/voice-notify
+   cp plugin/index.ts config.json .opencode/plugins/voice-notify/
+   ```
 
-| Path | Role |
-|---|---|
-| `SKILL.md` | Skill definition shown to the agent. |
-| `speak.py` | Entire TTS engine (stdlib + piper only). |
-| `config.json` | Voice configuration. |
-| `requirements.txt` | Python dependencies. |
-| `models/` | Cached Piper models (`.onnx` + `.onnx.json`) — gitignored, auto-downloaded if missing. |
-| `start_projet_*.bat/.ps1`, `stop-opencode.bat/.ps1` | Personal machine-launch helper scripts (untracked by design: they contain machine-specific settings). Not part of the skill. |
-| `AGENTS.md` | Working notes for AI agents editing this repo. |
+   Windows (PowerShell):
 
-## Notes
+   ```powershell
+   mkdir .opencode\plugins\voice-notify
+   copy plugin\index.ts, config.json .opencode\plugins\voice-notify\
+   ```
 
-- All messages, comments and docs are in English.
-- The `models/` directory and launcher scripts are intentionally untracked.
-- Errors go to stderr; the process exits non-zero on failure so the caller can
-  detect a failed notification.
+   The plugin reads `config.json` from its own folder first, then falls back to
+   `~/.config/opencode/skills/voice-notify/`. The plugin has no npm
+   dependencies (Node builtins only). Config changes apply live; no restart is
+   needed.
+
+## Making OpenCode use the skill
+
+Add this rule to `AGENTS.md` (global `~/.config/opencode/AGENTS.md` or project
+`AGENTS.md`):
+
+> Use the voice-notify tool for short status sentences whenever the user's
+> attention may be needed — they may be looking away or OpenCode may be running
+> in the background. Call it at significant milestones and findings, when asking
+> a question, and once per response with `read_at_end` for the closing sentence.
+
+Or ask OpenCode to add it for you:
+
+> Add a rule to AGENTS.md: use the voice-notify tool for short status sentences
+> whenever the user's attention may be needed (they may be looking away or
+> OpenCode may be in the background), calling it at significant milestones and
+> findings, when asking a question, and once per response with `read_at_end` for
+> the closing sentence.
