@@ -100,14 +100,17 @@ Add this rule to `AGENTS.md` (global `~/.config/opencode/AGENTS.md` or project
 `AGENTS.md`):
 
 > Use the voice-notify tool for short status sentences whenever the user's
-> attention may be needed — they may be looking away or OpenCode may be running
-> in the background. Call it at significant milestones and findings, when asking
-> a question, and once per response with `read_at_end` for the closing sentence.
+> attention may be needed (they may be looking away or OpenCode may be running
+> in the background). Call it immediately at significant milestones and
+> findings, and immediately before asking a question. End every response with
+> one `read_at_end` closing sentence; that closing sentence does not replace
+> the others.
 
 Or ask OpenCode to add it for you:
 
-> Add a rule to AGENTS.md: use the voice-notify tool for short status sentences
-> whenever the user's attention may be needed (they may be looking away or
-> OpenCode may be in the background), calling it at significant milestones and
-> findings, when asking a question, and once per response with `read_at_end` for
-> the closing sentence.
+> Add a rule to AGENTS.md: use the voice-notify tool for short status
+> sentences whenever the user's attention may be needed (they may be looking
+> away or OpenCode may be in the background), calling it immediately at
+> significant milestones and findings and immediately before asking a question,
+> and ending every response with one `read_at_end` closing sentence that does
+> not replace the others.

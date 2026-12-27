@@ -15,7 +15,7 @@ Call the `voice-notify` tool (registered by the voice-notify plugin):
 
 ## Hard rules
 
-- One notification per milestone, at most. One `read_at_end` notification per response, at most (the last one wins).
+- One notification per milestone, at most. One `read_at_end` notification per response, at most (the last one wins). This limit applies only to `read_at_end`: it does not replace the immediate notifications, which are still made at milestones, findings, and immediately before asking a question.
 - Immediate calls **block** until the sentence has been spoken. That is normal and intended. `read_at_end` calls return instantly; the plugin speaks them when the response ends.
 - If the tool result starts with `Error:` or `Warning:`, the message already contains a `Fix:` hint. Apply it only when trivial (e.g. wrong `language`); otherwise skip the notification and continue your work. Never retry more than once.
 - Never speak responses, code, reasoning or file contents — status sentences only.
