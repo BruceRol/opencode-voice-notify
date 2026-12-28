@@ -7,43 +7,38 @@
 // notification happens after the final message, not before it.
 //
 // Zero npm dependencies: node builtins only. Install by copying this file
-// and config.json to .opencode/plugins/voice-notify/ (see README.md).
+// to .opencode/plugins/voice-notify/ — config.json must NOT be copied: its
+// single source of truth is the skill folder (see README.md).
 
 import { Plugin } from "@opencode/plugin"
 import { spawn } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import { homedir } from "node:os"
-import { dirname, join } from "node:path"
-import { fileURLToPath } from "node:url"
+import { join } from "node:path"
 
 const DEFAULT_SKILL_DIR = join(homedir(), ".config", "opencode", "skills", "voice-notify")
 
 interface Config {
   pythonPath: string
   defaultLang: string
-  skillDir: string
 }
 
-// config.json is read from the plugin folder first, then from the standard
-// skill location. speak.py is resolved in the folder where config.json was
-// found, falling back to the standard skill location.
+// config.json lives ONLY in the skill folder, shared with speak.py. A copy
+// in the plugin folder would silently diverge and is ignored by design.
 function loadConfig(): Config {
-  const here = dirname(fileURLToPath(import.meta.url))
-  for (const dir of [here, DEFAULT_SKILL_DIR]) {
-    const configPath = join(dir, "config.json")
-    if (!existsSync(configPath)) continue
+  const configPath = join(DEFAULT_SKILL_DIR, "config.json")
+  if (existsSync(configPath)) {
     try {
       const raw = JSON.parse(readFileSync(configPath, "utf-8"))
       return {
         pythonPath: typeof raw.python_path === "string" ? raw.python_path : "",
         defaultLang: typeof raw.default_lang === "string" ? raw.default_lang : "en",
-        skillDir: existsSync(join(dir, "speak.py")) ? dir : DEFAULT_SKILL_DIR,
       }
     } catch {
-      // invalid config in this location, try the next one
+      // invalid config: fall through to defaults
     }
   }
-  return { pythonPath: "", defaultLang: "en", skillDir: DEFAULT_SKILL_DIR }
+  return { pythonPath: "", defaultLang: "en" }
 }
 
 export default Plugin.define({
@@ -56,12 +51,16 @@ export default Plugin.define({
       if (!config.pythonPath) {
         return "Error: python_path is not set in config.json. Fix: add the full path of a Python interpreter with piper-tts installed."
       }
-      const script = join(config.skillDir, "speak.py")
+      const script = join(DEFAULT_SKILL_DIR, "speak.py")
       if (!existsSync(script)) {
-        return `Error: speak.py not found in ${config.skillDir}. Fix: reinstall the skill (see README.md).`
+        return `Error: speak.py not found in ${DEFAULT_SKILL_DIR}. Fix: reinstall the skill (see README.md).`
       }
       return new Promise((resolve) => {
-        const child = spawn(config.pythonPath, [script, "--lang", lang, "--text", text])
+        // windowsHide: on Windows, python.exe is a console app and OpenCode is
+        // a GUI process — without this a console window flashes on each call.
+        const child = spawn(config.pythonPath, [script, "--lang", lang, "--text", text], {
+          windowsHide: true,
+        })
         let out = ""
         let err = ""
         child.stdout.on("data", (d) => (out += d))

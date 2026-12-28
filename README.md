@@ -72,27 +72,28 @@ See <https://rhasspy.github.io/piper/speakers/> for available voices.
    `python_path` in `config.json`. On Windows prefer `python` or a full path —
    `python3` may resolve to the Microsoft Store alias.
 
-3. Install the plugin by copying the plugin files into the OpenCode plugins
+3. Install the plugin by copying the plugin file into the OpenCode plugins
    folder (project `.opencode/plugins/voice-notify/`, or the global equivalent):
 
    Linux / macOS:
 
    ```bash
    mkdir -p .opencode/plugins/voice-notify
-   cp plugin/index.ts config.json .opencode/plugins/voice-notify/
+   cp plugin/index.ts .opencode/plugins/voice-notify/
    ```
 
    Windows (PowerShell):
 
    ```powershell
    mkdir .opencode\plugins\voice-notify
-   copy plugin\index.ts, config.json .opencode\plugins\voice-notify\
+   copy plugin\index.ts .opencode\plugins\voice-notify\
    ```
 
-   The plugin reads `config.json` from its own folder first, then falls back to
-   `~/.config/opencode/skills/voice-notify/`. The plugin has no npm
-   dependencies (Node builtins only). Config changes apply live; no restart is
-   needed.
+   Do **not** copy `config.json` there: its single source of truth is the
+   skill folder (`~/.config/opencode/skills/voice-notify/config.json`), which
+   is also what `speak.py` reads. A stray copy in the plugin folder is ignored.
+   The plugin has no npm dependencies (Node builtins only). `config.json` is
+   read once when the plugin loads — changes require an OpenCode restart.
 
 ## Making OpenCode use the skill
 

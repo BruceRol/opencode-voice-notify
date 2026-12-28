@@ -5,8 +5,8 @@ OpenCode **skill** (not an app): this directory lives under `~/.config/opencode/
 ## Structure (short)
 
 - `speak.py` — the engine only (config → Piper TTS → in-memory WAV → play). Stdlib-only except piper. It is called by the plugin, never directly by the agent; running it manually is for testing only.
-- `plugin/index.ts` — the orchestrator plugin (zero npm dependencies, Node builtins only). Registers the `voice-notify` tool: immediate calls spawn `speak.py`; `read_at_end` calls store the sentence per session and speak it when the execution ends (succeeded, failed or interrupted). Install by copying `plugin/index.ts` + `config.json` to `.opencode/plugins/voice-notify/` (see README).
-- `config.json` — active voice config (default lang `fr`, `python_path`). Read by the plugin (its own folder first, then the skill folder) and by `speak.py`.
+- `plugin/index.ts` — the orchestrator plugin (zero npm dependencies, Node builtins only). Registers the `voice-notify` tool: immediate calls spawn `speak.py`; `read_at_end` calls store the sentence per session and speak it when the execution ends (succeeded, failed or interrupted). Install by copying `plugin/index.ts` alone to `.opencode/plugins/voice-notify/` (see README).
+- `config.json` — active voice config (default lang `fr`, `python_path`). Single source of truth: the skill folder only; the plugin and `speak.py` both read it there. Never copy it to the plugins folder (the plugin ignores copies of it).
 - `models/` — cached Piper voices (`.onnx` + `.onnx.json`). Auto-downloaded from `rhasspy/piper-voices` if missing; currently pre-downloaded, so no network at runtime.
 - `start_projet_*.{bat,ps1}` / `stop-opencode.*` — personal machine-launch scripts, unrelated to the TTS feature. Each variant selects a machine-specific OpenCode config variant (in `~/.config/opencode/`) and external service endpoints; the scripts themselves are the place where such settings live.
 
