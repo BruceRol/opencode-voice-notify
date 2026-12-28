@@ -18,8 +18,7 @@ OpenCode **skill** (not an app): this directory lives under `~/.config/opencode/
 
 ## Gotchas
 
-- `.gitignore` intentionally keeps models (`*.onnx`, `*.onnx.json`) and launcher scripts (`*.bat`, `*.ps1`) out of git — they are machine-specific or large binaries, not bugs.
-- Git state is partial: only `SKILL.md` + `.gitignore` were committed initially; `speak.py`, `config.json`, `models/` are untracked. Don't assume tracked = complete.
+- `.gitignore` intentionally keeps models (`*.onnx`, `*.onnx.json`) and launcher scripts (`*.bat`, `*.ps1`) out of git — they are machine-specific or large binaries, not bugs. All other files are tracked.
 - Everything (docs, comments, console messages) is in **English** — keep it that way.
 - Launchers create `tmp/` and `tools/` in this directory on startup and launch the OpenCode **desktop** exe with this folder as working directory. A `.venv/` must **not** be created here — if one appears, it is stale and can be deleted.
 - **Convention: never document local-environment specifics** (machine names, LAN IPs, provider/endpoint URLs, personal config-file names, share paths) in `AGENTS.md`, code, or comments. Such settings belong only inside the launcher scripts themselves, never referenced or explained elsewhere.
